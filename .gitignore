@@ -1,0 +1,45 @@
+# IDE
+.idea/
+.vscode/
+
+# python things
+__pycache__
+*.pyc
+/venv/
+.mypy_cache
+
+# pytest
+.pytest_cache/
+junit/
+htmlcov/
+.coverage
+coverage.xml
+
+# pypi
+/build/
+/dist/
+*.egg-info/
+
+# file structure
+/log/
+/logs/
+/config/
+/server/*
+/release/
+/plugins/*
+
+# dev runtime
+/run/
+
+# random files
+*.mcdr
+/test.py
+/custom_handler/
+
+# user config files
+# these will be automatically generated at the first run
+/config.yml
+/permission.yml
+
+# Rust
+/target

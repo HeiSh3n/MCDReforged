@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    paths:
+      - ".github/**"
+      - "src/**"
+      - "tests/**"
+      - "resources/**"
+      - "Cargo.*"
+      - "rustfmt.toml"
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+        python-version: ['3.13']
+        include:
+          # the oldest python that the runners have
+          - os: ubuntu-latest
+            python-version: '3.10'
+    runs-on: ${{ matrix.os }}
+    name: Test on ${{ matrix.os }} with python ${{ matrix.python-version }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # MCDR is linked with the library of this python, and the tests run their python code in it
+      - name: Setup python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # what the python tests of upstream import
+      - name: Install python packages for the tests
+        run: python -m pip install typing-extensions
+
+      - name: Setup rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          rustup default stable
+
+      - name: Check the format
+        run: cargo fmt --check
+
+      - name: Lint with clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Ensure MCDR is runnable
+        run: target/release/mcdreforged -V
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mcdreforged-${{ matrix.os }}-python${{ matrix.python-version }}-${{ github.sha }}
+          path: |
+            target/release/mcdreforged
+            target/release/mcdreforged.exe
+            target/release/mcdreforged-core.exe
+
+  docker:
+    runs-on: ubuntu-latest
+    name: Build the docker image
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: docker build -f docker/Dockerfile -t mcdreforged .
+
+      - name: Ensure MCDR is runnable in the image
+        run: |
+          docker run --rm mcdreforged mcdreforged -V
+          # the python packages that plugins expect
+          docker run --rm mcdreforged python3 -c "import ruamel.yaml, parse, requests, psutil"
+          # a whole start: the default server command just prints a line and exits
+          docker run --rm mcdreforged sh -c "mcdreforged init && echo stop | mcdreforged start" | tee start.log
+          grep -q "is running on Python" start.log

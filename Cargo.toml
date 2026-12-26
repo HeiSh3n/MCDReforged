@@ -1,0 +1,67 @@
+[package]
+name = "mcdreforged"
+version = "2.16.3"
+edition = "2021"
+description = "A Rust port of MCDReforged, a tool to control your Minecraft server"
+license = "LGPL-3.0-only"
+repository = "https://github.com/HeiSh3n/MCDReforged"
+readme = "README.md"
+
+[lib]
+name = "mcdreforged"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mcdreforged"
+path = "src/main.rs"
+
+# MCDR itself: on windows `mcdreforged` is a launcher that finds python and starts this one
+[[bin]]
+name = "mcdreforged-core"
+path = "src/core_main.rs"
+
+[[test]]
+name = "cli"
+path = "tests/cli.rs"
+harness = false
+
+[[test]]
+name = "python_api"
+path = "tests/python_api.rs"
+harness = false
+
+[[test]]
+name = "python_plugins"
+path = "tests/python_plugins.rs"
+harness = false
+
+[[test]]
+name = "server_lifecycle"
+path = "tests/server_lifecycle.rs"
+harness = false
+
+[dependencies]
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+clap = { version = "4.6.10", features = ["derive"] }
+crossterm = { version = "0.29", default-features = false, features = ["windows"] }
+ctrlc = { version = "3.5.4", features = ["termination"] }
+encoding_rs = "0.8.44"
+fastrand = "2.5.0"
+flate2 = "1.1.11"
+ignore = "0.4.35"
+indexmap = { version = "2.15.0", features = ["serde"] }
+lzma-rust2 = { version = "0.27.0", default-features = false, features = ["std", "encoder", "optimization", "xz"] }
+pyo3 = { version = "0.30.1", features = ["abi3-py39"] }
+reedline = { version = "0.54.0", features = ["external_printer"] }
+regex = "1.13.2"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+serde_path_to_error = "0.1.20"
+serde_yaml_ng = "0.10.0"
+sha2 = "0.11.3"
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
+unicode-width = "0.2.3"
+ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+yaml-edit = "0.3.6"
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
